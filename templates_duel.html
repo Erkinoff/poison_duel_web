@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Poison Duel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
+    <link rel="stylesheet" href="/static_style.css">
+</head>
+<body>
+<h2>💀 Poison Duel</h2>
+
+<input id="username" placeholder="Ismingiz">
+<button onclick="join()">Kirish</button>
+
+<p id="players"></p>
+
+<div id="game" style="display:none;">
+    <h3 id="turn"></h3>
+    <input id="number" placeholder="1-10">
+    <button onclick="choose()">Tanlash</button>
+</div>
+
+<h3 id="status"></h3>
+
+<script>
+const socket = io();
+let myName = "";
+
+function join(){
+    myName = document.getElementById("username").value;
+    socket.emit("join", {username: myName});
+}
+
+socket.on("room_full", ()=> alert("Xona to‘la!"));
+
+socket.on("update_players", players => {
+    document.getElementById("players").innerText = "O‘yinchilar: " + players.join(", ");
+});
+
+socket.on("ready_to_start", () => {
+    document.getElementById("status").innerText = "Ikki o‘yinchi tayyor! Boshlash mumkin.";
+    socket.emit("start_game");
+});
+
+socket.on("game_started", data => {
+    document.getElementById("game").style.display = "block";
+    updateTurn(data.turn);
+});
+
+socket.on("next_turn", data => updateTurn(data.turn));
+
+socket.on("game_over", data => {
+    document.getElementById("status").innerText = 🏆 G‘olib: ${data.winner}, ❌ Yutqazdi: ${data.loser}. Poison quti: ${data.poison};
+    document.getElementById("game").style.display = "none";
+});
+
+function updateTurn(turn){
+    document.getElementById("turn").innerText = Navbat: ${turn};
+}
+
+function choose(){
+    let num = parseInt(document.getElementById("number").value);
+    socket.emit("player_choice", {username: myName, number: num});
+    document.getElementById("number").value = "";
+}
+</script>
+</body>
+</html>
